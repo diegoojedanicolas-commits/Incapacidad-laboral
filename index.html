@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de incapacidad · Empleada doméstica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f0f0;min-height:100vh;padding:16px}
+.card{background:#fff;border-radius:14px;max-width:520px;margin:0 auto;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.header{background:#c8102e;padding:18px 22px 16px}
+.header h1{color:#fff;font-size:16px;font-weight:600;line-height:1.3;margin-bottom:2px}
+.header p{color:rgba(255,255,255,.7);font-size:11px;line-height:1.5}
+.body{padding:20px 22px 22px}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#888;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid #f0f0f0}
+.section-title:first-of-type{margin-top:0}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:#666;margin-bottom:5px}
+.field input,.field select{width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:10px 12px;font-size:14px;font-family:'Inter',sans-serif;color:#111;background:#fff;outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+.field input:focus,.field select:focus{border-color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,.1)}
+.field small{display:block;font-size:11px;color:#aaa;margin-top:4px;line-height:1.4}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle-block{display:flex;align-items:center;justify-content:space-between;background:#fafafa;border:1.5px solid #ececec;border-radius:8px;padding:11px 13px;margin-bottom:16px;gap:12px}
+.toggle-text{font-size:12px;color:#666;line-height:1.4;flex:1}
+.toggle-text b{display:block;font-size:13px;font-weight:600;color:#111;margin-bottom:2px}
+.sw{position:relative;width:42px;height:24px;flex-shrink:0}
+.sw input{opacity:0;position:absolute;width:0;height:0}
+.sw-track{position:absolute;inset:0;background:#ccc;border-radius:12px;cursor:pointer;transition:.2s}
+.sw input:checked+.sw-track{background:#c8102e}
+.sw-track:after{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+.sw-track:after{transform:translateX(18px)}
+.badge-rate{display:inline-block;font-size:10px;color:#9b0d22;background:#fff0f0;border:1px solid #f5c0c0;border-radius:4px;padding:2px 5px;white-space:nowrap;font-weight:600}
+.btn-calc{display:block;width:100%;background:#c8102e;color:#fff;border:none;border-radius:9px;padding:14px;font-size:15px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;letter-spacing:.2px;box-shadow:0 4px 14px rgba(200,16,46,.35);transition:background .15s,transform .1s,box-shadow .15s}
+.btn-calc:hover{background:#a50d25;box-shadow:0 6px 18px rgba(200,16,46,.45)}
+.btn-calc:active{background:#8a0b1f;transform:scale(.98);box-shadow:0 2px 8px rgba(200,16,46,.2)}
+.btn-reset{width:100%;background:transparent;color:#bbb;border:1px solid #e8e8e8;border-radius:9px;padding:9px;font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;margin-top:8px;transition:background .15s,color .15s}
+.btn-reset:hover{background:#f5f5f5;color:#666}
+.result{display:none;border-top:1px solid #f0f0f0;margin-top:20px;padding-top:18px}
+.result.show{display:block}
+.rlabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#aaa;margin-bottom:6px}
+.rmain{font-size:38px;font-weight:700;color:#c8102e;line-height:1;margin-bottom:3px;letter-spacing:-1px}
+.rsub{font-size:12px;color:#999;margin-bottom:6px}
+.rbadge{display:inline-flex;align-items:center;gap:4px;background:#fff0f0;border:1px solid #f5c0c0;border-radius:6px;padding:4px 10px;font-size:11px;color:#9b0d22;font-weight:600;margin-bottom:16px}
+.breakdown{background:#fafafa;border-radius:8px;border:1px solid #ececec;overflow:hidden;margin-bottom:14px}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;border-bottom:1px solid #ececec;font-size:12px}
+.brow:last-child{border-bottom:none}
+.brow.total{background:#111}
+.brow span:first-child{color:#888}
+.brow span:last-child{font-weight:600;color:#111}
+.brow.total span{color:#fff !important;font-size:14px}
+.brow.subtotal{background:#f5f5f5}
+.brow.subtotal span:last-child{color:#c8102e}
+.brow .payer{display:block;font-size:10px;color:#bbb;margin-top:1px}
+.alertbox{display:none;background:#fff3cd;border-left:3px solid #ffc107;border-radius:0 6px 6px 0;padding:9px 12px;font-size:12px;color:#664d03;line-height:1.5;margin-bottom:14px}
+.alertbox.show{display:block}
+.errorbox{display:none;background:#fde8ec;border-left:3px solid #c8102e;border-radius:0 6px 6px 0;padding:9px 12px;font-size:12px;color:#7a0c1e;line-height:1.5;margin-bottom:14px}
+.errorbox.show{display:block}
+.infobox{display:none;background:#eef4fb;border-left:3px solid #4b8fd6;border-radius:0 6px 6px 0;padding:10px 12px;font-size:12px;color:#1c3f5f;line-height:1.6;margin-bottom:14px}
+.infobox.show{display:block}
+.info-ref{font-size:11px;color:#bbb;line-height:1.6;padding-top:10px;border-top:1px solid #f0f0f0}
+.disclaimer{font-size:11px;color:#bbb;line-height:1.6;margin-top:14px;padding-top:12px;border-top:1px solid #f0f0f0}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>Calculadora de incapacidad · Empleada doméstica</h1>
+    <p>Art. 227 CST · ¿Quién paga y cuánto según los días de incapacidad?</p>
+  </div>
+  <div class="body">
+    <div class="errorbox" id="errorBox"></div>
+    <div class="alertbox" id="alertBox"></div>
+
+    <p class="section-title">Datos básicos</p>
+    <div class="field">
+      <label>Salario mensual de la trabajadora</label>
+      <input type="number" id="salario" placeholder="Ej: 1750905" min="0" step="1" inputmode="numeric">
+      <small>Sin incluir el auxilio de transporte.</small>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Días de incapacidad</label>
+        <input type="number" id="dias" placeholder="Ej: 15" min="1" step="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>Origen de la incapacidad</label>
+        <select id="origen">
+          <option value="general">Enfermedad general</option>
+          <option value="laboral">Accidente o enf. laboral</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="toggle-block">
+      <div class="toggle-text">
+        <b>¿Trabaja por días con varios empleadores?</b>
+        Este caso no se calcula, pero te explicamos cómo funciona
+      </div>
+      <label class="sw">
+        <input type="checkbox" id="variosCheck" onchange="toggleInfo()">
+        <span class="sw-track"></span>
+      </label>
+    </div>
+
+    <div class="infobox" id="infoBox">
+      Si la trabajadora presta servicio por días a varios hogares, cada empleador debe afiliarla a pensión, riesgos laborales (ARL) y caja de compensación. En salud, puede estar en el régimen subsidiado (Sisbén) o como beneficiaria de otra persona en el contributivo. Si sus ingresos combinados de todos los hogares superan un salario mínimo, debe pasar al régimen contributivo para quedar cubierta por una EPS y tener derecho al pago de incapacidades. Por eso, esta calculadora no aplica de forma directa a ese caso: el resultado depende de en qué régimen esté afiliada.
+    </div>
+
+    <button class="btn-calc" onclick="calcular()">Calcular incapacidad</button>
+    <button class="btn-reset" onclick="resetear()">Limpiar campos</button>
+
+    <div class="result" id="result">
+      <div class="rlabel" id="rLabel">El empleador debe pagar</div>
+      <div class="rmain" id="rMain"></div>
+      <div class="rsub" id="rSub"></div>
+      <div class="rbadge" id="rBadge"></div>
+      <div class="breakdown" id="breakdown"></div>
+      <div class="info-ref">
+        Enfermedad general: días 1-2 al 66,66% los paga el empleador; días 3-90 al 66,66% y 91-180 al 50% los paga la EPS (Art. 227 CST). Origen laboral: la ARL paga el 100% desde el día 1.
+      </div>
+      <div class="disclaimer">
+        Esta calculadora es orientativa y no reemplaza la verificación con la EPS o la ARL del caso específico. El empleador siempre debe estar afiliado y al día en pensión, ARL y caja de compensación, incluso si no hay incapacidad.
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function fmt(n){return '$'+Math.round(n).toLocaleString('es-CO');}
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function toggleInfo(){
+  var box=document.getElementById('infoBox');
+  box.className=document.getElementById('variosCheck').checked?'infobox show':'infobox';
+}
+function calcular(){
+  var sal=v('salario'),dias=v('dias'),origen=document.getElementById('origen').value;
+  var errBox=document.getElementById('errorBox'),warnBox=document.getElementById('alertBox');
+  errBox.className='errorbox';warnBox.className='alertbox';
+  if(sal<=0){errBox.innerHTML='Ingrese el salario mensual de la trabajadora.';errBox.className='errorbox show';return;}
+  if(dias<1){errBox.innerHTML='Ingrese al menos 1 día de incapacidad.';errBox.className='errorbox show';return;}
+
+  var daily=sal/30;
+  var b='';
+  var empleadorPaga=0, epsArlPaga=0, totalIncapacidad=0;
+  var diasRestantes=Math.min(dias,180);
+
+  if(origen==='laboral'){
+    var montoARL=daily*1.00*diasRestantes;
+    epsArlPaga=montoARL;
+    totalIncapacidad=montoARL;
+    b+='<div class="brow"><span>Día 1 al '+diasRestantes+'<span class="payer">Paga: ARL · 100%</span></span><span>'+fmt(montoARL)+'</span></div>';
+  } else {
+    var t1=Math.min(diasRestantes,2);
+    var rest=diasRestantes-t1;
+    var t2=Math.min(rest,88);
+    rest-=t2;
+    var t3=Math.min(rest,90);
+
+    var v1=daily*0.6666*t1;
+    var v2=daily*0.6666*t2;
+    var v3=daily*0.50*t3;
+
+    empleadorPaga=v1;
+    epsArlPaga=v2+v3;
+    totalIncapacidad=v1+v2+v3;
+
+    if(t1>0) b+='<div class="brow"><span>Día 1 a '+t1+'<span class="payer">Paga: empleador · 66,66%</span></span><span>'+fmt(v1)+'</span></div>';
+    if(t2>0) b+='<div class="brow"><span>Día '+(t1+1)+' a '+(t1+t2)+'<span class="payer">Paga: EPS · 66,66%</span></span><span>'+fmt(v2)+'</span></div>';
+    if(t3>0) b+='<div class="brow"><span>Día '+(t1+t2+1)+' a '+(t1+t2+t3)+'<span class="payer">Paga: EPS · 50%</span></span><span>'+fmt(v3)+'</span></div>';
+  }
+
+  b+='<div class="brow subtotal"><span>Total que paga el empleador</span><span>'+fmt(empleadorPaga)+'</span></div>';
+  b+='<div class="brow subtotal"><span>Total que paga EPS/ARL</span><span>'+fmt(epsArlPaga)+'</span></div>';
+  b+='<div class="brow total"><span>Valor total de la incapacidad</span><span>'+fmt(totalIncapacidad)+'</span></div>';
+  document.getElementById('breakdown').innerHTML=b;
+
+  document.getElementById('rMain').textContent=fmt(empleadorPaga);
+  document.getElementById('rSub').textContent=origen==='laboral'
+    ? 'El empleador no paga directamente: la ARL asume el 100% desde el día 1'
+    : 'Corresponde solo a los días 1 y 2; el resto lo asume la EPS';
+  document.getElementById('rBadge').textContent=origen==='laboral'?'Origen laboral · ARL 100%':'Enfermedad general';
+
+  if(dias>180){
+    warnBox.innerHTML='La incapacidad supera los 180 días. A partir de ese punto el caso pasa a un trámite de calificación de pérdida de capacidad laboral y no se cubre con esta calculadora; se recomienda consultar directamente con la EPS o el fondo de pensiones.';
+    warnBox.className='alertbox show';
+  }
+
+  var r=document.getElementById('result');
+  r.className='result show';
+  setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+function resetear(){
+  document.getElementById('salario').value='';
+  document.getElementById('dias').value='';
+  document.getElementById('origen').value='general';
+  document.getElementById('variosCheck').checked=false;
+  document.getElementById('infoBox').className='infobox';
+  document.getElementById('result').className='result';
+  document.getElementById('errorBox').className='errorbox';
+  document.getElementById('alertBox').className='alertbox';
+}
+</script>
+</body>
+</html>
